@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f8fd0">
+<meta name="robots" content="noindex">
+<title>Kakran family tree</title>
+<meta property="og:title" content="Kakran family tree">
+<meta property="og:description" content="Our family tree. This link is just for you.">
+</head>
+<body>
+<!-- Kakran family tree: opens the tree inside this page, so phones never hand the link to the Google Drive app or the wrong Google account. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #9dc6ec; }
+  #kft { position: fixed; inset: 0; z-index: 2147483647; background: #9dc6ec; }
+  #kft iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #kft a { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font: 13px system-ui, sans-serif; color: #fff; background: rgba(14,24,20,.55); padding: 6px 12px; border-radius: 99px; text-decoration: none; display: none; }
+</style>
+<div id="kft"><a id="kftDirect" target="_top">Not loading? Open the tree directly</a></div>
+<script>
+(function () {
+  var EXEC = 'https:' + '/' + '/script.google.com/macros/s/AKfycbxoQ_YhJyjR75abMkTYX8Hn9qLDlwYbORQgD0u7pUq1fgoZrmrYPV-ihGTmYY1ykp0/exec';
+  var k = (location.search.match(/[?&]k=([^&#]+)/) || [])[1] || '';
+  var src = EXEC + (k ? '?k=' + k : '');
+  var f = document.createElement('iframe');
+  f.src = src; f.title = 'Kakran family tree';
+  f.allow = 'clipboard-write; fullscreen';
+  document.getElementById('kft').appendChild(f);
+  var a = document.getElementById('kftDirect'); a.href = src;
+  setTimeout(function () { a.style.display = 'block'; setTimeout(function () { a.style.display = 'none'; }, 8000); }, 12000);
+  document.title = 'Kakran family tree';
+})();
+</script>
+</body>
+</html>
