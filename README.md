@@ -1,3 +1,3 @@
 # Kakran family tree
 
-A small page that opens the private Kakran family tree (Google Apps Script) inside it, so links shared on WhatsApp open reliably on phones. It holds no family data; each person still needs their own private link.
+The Kakran family tree page. It holds no family data: everything is kept in a private Google Sheet and read through a Google Apps Script, and each person needs their own private link to see it.

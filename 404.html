@@ -1,39 +1,966 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4f8fd0">
+<script>window.KFT_API = 'https://script.google.com/macros/s/AKfycbxoQ_YhJyjR75abMkTYX8Hn9qLDlwYbORQgD0u7pUq1fgoZrmrYPV-ihGTmYY1ykp0/exec';</script>
 <meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kakran family tree</title>
-<meta property="og:title" content="Kakran family tree">
-<meta property="og:description" content="Our family tree. This link is just for you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+/* VOICE: warm, unhurried, a keepsake — the family as a living tree you can walk around.
+   IDEA: a real oak in an evening meadow; each person is a small card tied to the branch that grew from their parent.
+   PICTURE: full-screen three.js scene — sky, meadow grass, textured bark, thousands of wind-moved leaves.
+   COLOUR and TYPE: sky and leaf greens from the scene, white glass cards, one honey accent for selection; Spectral for names, Inter for the rest.
+   LAYOUT: scene fills the screen; slim glass bar on top; people, details and access open in one side drawer (bottom sheet on phones). */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141a16);--ink:light-dark(#18211b,#e8eee8);--mute:light-dark(#566359,#a2ada5);--line:light-dark(#dfe5df,#2c3630);--leaf:light-dark(#2f6b3a,#7cbf7e);--honey:#e3a83a;--soft:light-dark(#f2f5f1,#1c241f);--card:light-dark(rgba(255,255,255,.92),rgba(24,31,27,.92));--wa:#1f8f4e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#9cb6c8;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<!-- Kakran family tree: opens the tree inside this page, so phones never hand the link to the Google Drive app or the wrong Google account. -->
 <style>
-  html, body { margin: 0; height: 100%; background: #9dc6ec; }
-  #kft { position: fixed; inset: 0; z-index: 2147483647; background: #9dc6ec; }
-  #kft iframe { width: 100%; height: 100%; border: 0; display: block; }
-  #kft a { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font: 13px system-ui, sans-serif; color: #fff; background: rgba(14,24,20,.55); padding: 6px 12px; border-radius: 99px; text-decoration: none; display: none; }
+#stage{position:fixed;inset:0;overflow:hidden;background:#a9cdef;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#stage:active{cursor:grabbing}
+#scene{position:absolute;inset:0;display:block}
+#pins{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;pointer-events:none}
+.pin{position:absolute;display:flex;gap:0;justify-content:center;align-items:center;isolation:isolate}
+/* a married couple shares one plate with rings between them; anyone single stands alone */
+.pin.cpl::before{content:"";position:absolute;inset:-8px;z-index:-1;border-radius:24px;background:rgba(255,246,226,.5);border:2px solid rgba(227,168,58,.85);box-shadow:0 10px 26px rgba(20,30,15,.22)}
+.ring{flex:none;width:30px;height:30px;display:grid;place-items:center;position:relative;z-index:1}
+.ring::before{content:"";width:26px;height:26px;border-radius:50%;background:#fff center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='%23d0901f' stroke-width='2.4'%3E%3Ccircle cx='9' cy='12' r='5.5'/%3E%3Ccircle cx='15' cy='12' r='5.5'/%3E%3C/svg%3E");box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.ring[data-st=divorced]::before{filter:grayscale(1);opacity:.75}
+.pin.cpl:has(.ring[data-st=divorced])::before{border-style:dashed;border-color:rgba(120,120,120,.7);background:rgba(255,255,255,.3)}
+#pins.zf .pin.cpl::before{inset:-4px;border-width:4px}
+.tag{pointer-events:auto;flex:none;display:flex;align-items:center;gap:10px;width:172px;height:60px;padding:6px 10px 6px 7px;border-radius:16px;border:1.5px solid rgba(255,255,255,.95);background:var(--card);box-shadow:0 2px 0 rgba(0,0,0,.05),0 8px 20px rgba(20,30,15,.28);text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.tag:hover{box-shadow:0 2px 0 rgba(0,0,0,.05),0 12px 28px rgba(20,30,15,.38);transform:translateY(-1px)}
+.tag.sel{border-color:var(--honey);box-shadow:0 0 0 4px rgba(227,168,58,.55),0 12px 28px rgba(20,30,15,.38)}
+.tag.hit{border-color:var(--honey);border-width:3px}
+.tag .av{flex:none;width:44px;height:44px;border-radius:50%;font-size:15px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.tag .tx{min-width:0;flex:1}
+.tag b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 15.5px/1.15 Spectral,Georgia,serif;overflow-wrap:anywhere}
+.tag small{display:block;margin-top:1px;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.solo b{-webkit-line-clamp:2}
+/* zoomed out: bigger name, no years; further out: just the face */
+#pins.zm .tag small{display:none}#pins.zm .tag b{font-size:23px;-webkit-line-clamp:2;line-height:1.02;overflow-wrap:break-word}#pins.zm .tag{gap:7px}#pins.zm .tag .av{width:36px;height:36px;font-size:14px}
+#pins.zf .tag{justify-content:center;padding:0;overflow:visible;background:transparent;border-color:transparent;box-shadow:none}#pins.zf .tag .tx{display:none}#pins.zf .tag .av{width:92px;height:92px;font-size:34px;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.35)}
+#pins.zf .tag.sel .av,#pins.zf .tag.hit .av{box-shadow:0 0 0 5px var(--honey),0 6px 14px rgba(0,0,0,.35)}
+.av{display:grid;place-items:center;background:linear-gradient(145deg,#4f8a4a,#2f5e35);color:#fff;font:600 14px Inter,sans-serif;background-size:cover;background-position:center}
+.av.gone{background:linear-gradient(145deg,#97a092,#6e786c)}.av.photo{color:transparent}
+#pins.flat{position:absolute;inset:120px 0 0;width:auto;height:auto;overflow:auto;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-content:flex-start;padding:24px;pointer-events:auto;transform:none!important}
+#pins.flat .pin{position:static;width:auto!important}
+#zoom{position:fixed;right:14px;bottom:18px;z-index:6;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.92);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#zoom button{width:48px;height:48px;border:0;background:none;color:#18211b;font:500 26px/1 Inter,sans-serif;display:grid;place-items:center;cursor:pointer}
+#zoom button+button{border-top:1px solid #dfe5df}
+#zoom button:hover{background:#f2f5f1}
 </style>
-<div id="kft"><a id="kftDirect" target="_top">Not loading? Open the tree directly</a></div>
+<div id="stage"><div id="pins" role="group" aria-label="People in the tree"></div></div>
+<div id="zoom"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">&minus;</button></div>
+
+<style>
+#bar{position:fixed;left:12px;right:12px;top:12px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 8px 8px 18px;border-radius:18px;color:#fff;background:rgba(14,24,20,.42);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#bar h1{margin:0;font:600 clamp(20px,2.4vw,26px)/1.1 Spectral,Georgia,serif;letter-spacing:-.01em;text-shadow:0 1px 3px rgba(0,0,0,.3);white-space:nowrap}
+#meta{font-size:14px;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;flex:1 1 300px;min-width:0}#bar h1{flex:none}#meta{flex:1 1 140px}
+.br{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+#bar button,#bar input{height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.1);color:#fff;padding:0 15px;font-size:15px;display:inline-flex;align-items:center;gap:7px}
+#bar button:hover{background:rgba(255,255,255,.2)}#bar button:disabled{opacity:.4;cursor:default}
+#bar button.ic{width:44px;padding:0;justify-content:center}
+#bar input{width:min(200px,40vw);font-size:16px}#bar input::placeholder{color:rgba(255,255,255,.7)}
+.seg{display:inline-flex;border-radius:999px;border:1px solid rgba(255,255,255,.32);padding:3px;background:rgba(255,255,255,.08)}
+#bar .seg button{height:36px;border:0;background:none;padding:0 12px}
+#bar .seg button[aria-pressed=true]{background:#fff;color:#18211b}
+#lightBtn{display:none!important}
+@media(max-width:700px){#bar{padding:8px 10px;left:8px;right:8px;top:8px}.bl{flex-basis:100%}#meta{flex-basis:100%;font-size:13px}.br{flex:1 1 100%;justify-content:space-between;gap:6px}#find,#bar .seg{display:none!important}#lightBtn{display:inline-flex!important}#bar .lbl{display:none}#bar button.wide{padding:0 13px}#bar button.ic2{width:44px;padding:0;justify-content:center}}
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;padding:8px 16px;border-radius:999px;background:rgba(14,24,20,.5);color:#fff;font-size:14px;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .8s;pointer-events:none}
+#hint.off{opacity:0}
+#status{position:fixed;left:12px;bottom:14px;z-index:6;max-width:min(520px,calc(100% - 24px));padding:6px 12px;border-radius:12px;font-size:13.5px;color:#fff;background:rgba(14,24,20,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#status:empty{display:none}
+@media(max-width:700px){#hint{left:10px;bottom:18px;transform:none;font-size:13px;white-space:normal;width:auto;max-width:calc(100% - 90px);text-align:left}}
+#veil{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(#4f739c,#d8b996);color:#fff;text-align:center;transition:opacity .9s}
+#veil.off{opacity:0;pointer-events:none}
+#veil p{font:500 22px Spectral,Georgia,serif;margin:0}#veil small{display:block;margin-top:6px;font-size:14px;opacity:.85}
+.ov{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:20px;background:rgba(10,18,14,.35)}
+.box{width:min(420px,100%);max-height:calc(100% - 20px);overflow:auto;padding:28px;border-radius:24px;background:var(--bg);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.box h2{font:600 28px/1.15 Spectral,Georgia,serif;margin:0 0 8px}.box p{color:var(--mute);margin:0 0 18px}
+.err{color:#b3261e;font-size:14px;min-height:20px;margin:6px 0 0}
+</style>
+<header id="bar">
+  <div class="bl"><h1 id="ttl">Kakran family tree</h1><span id="meta"></span></div>
+  <div class="br">
+    <input id="find" type="search" placeholder="Find a person" aria-label="Find a person">
+    <button id="peopleBtn" class="wide" aria-label="All people"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>People</span></button>
+    <button id="lightBtn" class="wide" aria-label="Change the light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="lightLbl">Day</span></button>
+    <div class="seg" role="group" aria-label="Light"><button data-l="day" aria-pressed="true">Day</button><button data-l="gold" aria-pressed="false">Dusk</button><button data-l="night" aria-pressed="false">Night</button></div>
+    <button id="undo" class="wide ic2" disabled aria-label="Undo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="lbl">Undo</span></button>
+    <button id="recenter" class="wide ic2" aria-label="See the whole tree"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Whole tree</span></button>
+    <button id="accessBtn" class="wide ic2" hidden aria-label="Family access"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8v6M14 11h6"/></svg><span class="lbl">Family access</span></button>
+  </div>
+</header>
+<div id="hint">Drag to move · pinch or scroll to zoom · tap anyone to see or add family</div>
+<div id="status" aria-live="polite"></div>
+<div id="veil"><div><p>Growing the tree…</p><small id="veilMsg">Loading</small></div></div>
+
+<div id="gate" class="ov" hidden><div class="box">
+  <h2>This family tree is private</h2>
+  <p id="gmsg"></p>
+  <button class="btn" id="gadm" type="button">I'm the admin</button>
+  <form id="gpin" hidden><label class="f"><span>Admin PIN</span><input id="pin" type="password" autocomplete="current-password" required></label><p class="err" id="gerr" aria-live="polite"></p><button class="btn pri">Sign in</button></form>
+</div></div>
+<div id="empty" class="ov" hidden><div class="box"><h2>Plant the first person</h2><p>Start with the oldest relative you know. Every child you add grows a new branch.</p>
+  <form id="seed" style="display:flex;gap:8px;flex-wrap:wrap"><input id="seedName" class="in" style="flex:1 1 180px" placeholder="Their name" aria-label="Name of the first person" required><button class="btn pri">Plant</button></form></div></div>
+
+<style>
+.drawer{position:fixed;z-index:25;top:84px;right:12px;bottom:12px;width:min(390px,calc(100% - 24px));overflow:auto;overscroll-behavior:contain;padding:22px 20px 20px;border-radius:22px;background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.3);transform:translateX(24px);opacity:0;transition:transform .25s,opacity .25s}
+.drawer.on{transform:none;opacity:1}
+@media(max-width:700px){.drawer{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:64vh;transform:translateY(24px)}}
+.drawer h2{margin:0 44px 6px 0;font:600 26px/1.1 Spectral,Georgia,serif;overflow-wrap:anywhere}
+.drawer .sub{color:var(--mute);font-size:15px;margin:0 0 14px}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center}
+.hd{display:flex;gap:16px;align-items:center;margin:0 48px 14px 0}.hd h2{margin:0}
+.hd .av{flex:none;width:84px;height:84px;border-radius:22px;font-size:26px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.yr{color:var(--mute);font-size:15px;margin-top:4px}
+.note{margin:0 0 16px;font-size:15.5px;line-height:1.55;white-space:pre-wrap}
+dl{margin:0 0 16px;padding-top:14px;border-top:1px solid var(--line)}dt{font-size:13px;color:var(--mute);margin:10px 0 6px}dt:first-child{margin-top:0}dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14.5px;font-weight:500}
+.chip .av{width:32px;height:32px;border-radius:50%;font-size:11px}
+.chip:hover{border-color:var(--leaf)}
+.sect{padding-top:14px;border-top:1px solid var(--line)}
+.sect>span{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+.adds{display:flex;flex-wrap:wrap;gap:6px}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:inherit}
+.btn:hover{border-color:var(--mute)}.btn.pri{background:var(--leaf);border-color:var(--leaf);color:light-dark(#fff,#0f1a12)}.btn.add{color:var(--leaf);font-weight:600}
+.btn.warn{color:#b3261e}.btn.warn.arm{background:#b3261e;color:#fff;border-color:#b3261e}.btn:disabled{opacity:.45;cursor:default}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.row.top{margin:2px 0 16px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}.row .sp{flex:1}
+.f{display:block;margin-bottom:12px}.f span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.in,.f input,.f textarea,.f select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.f textarea{min-height:90px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:14px}.ph .av{width:72px;height:72px;border-radius:18px;font-size:22px;flex:none}
+.ph .pb{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ph .pb>span{flex-basis:100%;font-size:13px;color:var(--mute)}
+.ph input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.ro{font-size:14px;color:var(--mute);margin-top:12px}
+/* people list */
+.gen{margin:18px 0 6px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between}
+.pr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 8px;border:0;border-radius:14px;background:none;text-align:left}
+.pr:hover,.pr:focus-visible{background:var(--soft)}.pr .av{flex:none;width:40px;height:40px;border-radius:12px;font-size:13px}
+.pr b{display:block;font:600 16px/1.2 Spectral,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* family access */
+.mem{padding:14px 0;border-top:1px solid var(--line)}
+.mem .top{display:flex;align-items:center;gap:10px}.mem .top b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);font-size:15px}
+.mem small{display:block;color:var(--mute);font-size:13px;margin:2px 0 8px}
+.mem .acts{display:flex;flex-wrap:wrap;gap:6px}.mem .acts .btn{min-height:40px;padding:0 13px;font-size:14px}
+.linkbox{width:100%;margin-top:8px;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.note2{font-size:13.5px;color:var(--mute);background:var(--soft);border-radius:12px;padding:10px 12px;margin:14px 0 0}
+</style>
+<aside id="panel" class="drawer" role="dialog" aria-label="Person details" hidden></aside>
+<aside id="list" class="drawer" role="dialog" aria-label="All people" hidden>
+  <button class="x" data-close aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2>Everyone</h2><p class="sub" id="lsub"></p>
+  <input id="lfind" class="in" type="search" placeholder="Search by name or place" aria-label="Search people">
+  <div id="lbody"></div>
+</aside>
+<aside id="acc" class="drawer" role="dialog" aria-label="Family access" hidden>
+  <button class="x" data-close aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2>Family access</h2><p class="sub">Only you can see this. Each person gets their own private link, which you can change or switch off at any time.</p>
+  <form id="addm"><label class="f"><span>Name</span><input id="mname" placeholder="For example, Shaily" required maxlength="60"></label>
+    <label class="f"><span>They can</span><select id="mrole"><option value="viewer">View the tree</option><option value="editor">View and add details</option></select></label>
+    <button class="btn pri" style="width:100%">Create their link</button><p class="err" id="merr"></p></form>
+  <div id="mlist"></div>
+  <p class="note2">Ask everyone to keep their link to themselves: whoever has a link gets that person's access. If one gets passed around, remove it and create a new one.</p>
+  <div class="row"><button class="btn" id="signout" type="button">Sign out of admin on this device</button></div>
+</aside>
+<style>
+.chip .rl{color:var(--mute);font-size:12.5px;font-weight:400}
+.pick{margin-top:10px;padding:12px;border-radius:14px;background:var(--soft)}.pick>span{display:block;font-size:14px;margin-bottom:8px}
+.lk{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.lk>span{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+.lk .rowf{display:flex;gap:8px;flex-wrap:wrap}.lk select,.rel select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:15px}
+.lk input{flex:1 1 160px}.lres{margin-top:8px}
+.rel{margin:4px 0 14px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.rel>span{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.rr{display:flex;align-items:center;gap:8px;padding:5px 0}.rr b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr .btn{min-height:40px;padding:0 12px;font-size:14px}
+</style>
 <script>
-(function () {
-  var EXEC = 'https:' + '/' + '/script.google.com/macros/s/AKfycbxoQ_YhJyjR75abMkTYX8Hn9qLDlwYbORQgD0u7pUq1fgoZrmrYPV-ihGTmYY1ykp0/exec';
-  var k = (location.search.match(/[?&]k=([^&#]+)/) || [])[1] || '';
-  var src = EXEC + (k ? '?k=' + k : '');
-  var f = document.createElement('iframe');
-  // open the tree without the phone's Google sign-in, so Google never sends it to the wrong account
-  f.setAttribute('credentialless', ''); f.referrerPolicy = 'no-referrer';
-  f.title = 'Kakran family tree';
-  f.allow = 'clipboard-write; fullscreen';
-  f.src = src; document.getElementById('kft').appendChild(f);
-  var a = document.getElementById('kftDirect'); a.href = src;
-  var loaded = false; f.onload = function () { loaded = true; a.style.display = 'none'; };
-  setTimeout(function () { if (!loaded) a.style.display = 'block'; }, 15000);
-  document.title = 'Kakran family tree';
+// if anything fails while opening, say so on screen instead of waiting forever
+window.addEventListener('error', e => { const m = document.getElementById('veilMsg'); if (m && !document.getElementById('veil').classList.contains('off')) m.textContent = 'Problem while loading: ' + (e.message || 'unknown error'); });
+window.addEventListener('unhandledrejection', e => { const m = document.getElementById('veilMsg'); if (m && !document.getElementById('veil').classList.contains('off')) m.textContent = 'Problem while loading: ' + (e.reason && e.reason.message || e.reason || 'unknown error'); });
+setTimeout(() => { const v = document.getElementById('veil'), m = document.getElementById('veilMsg'); if (v && !v.classList.contains('off') && m.textContent === 'Loading') m.textContent = 'Still waiting for the Google Sheet. Reload the page; if this keeps happening, open Executions in Apps Script to see the error.'; }, 20000);
+{
+const $ = s => document.querySelector(s);
+const LS = 'kakran-tree-v2', LSL = 'kakran-tree-light', LSK = 'kakran-tree-key';
+// shown only when the page is opened as a plain file, with no Google Sheet behind it
+const STARTER = {
+  people: [
+    {id: 'f1', name: "Vipin's father", gender: 'male', born: '', died: '', place: '', note: 'Add his name, years and a photo.', parents: '', order: 1},
+    {id: 'm1', name: "Vipin's mother", gender: 'female', born: '', died: '', place: '', note: 'Add her name, years and a photo.', parents: '', order: 2},
+    {id: 'v1', name: 'Vipin Kakran', gender: 'male', born: '1992', died: '', place: 'Rewari, Haryana', note: 'Junior Telecom Officer at BSNL. B.Tech in Electronics and Communication.', parents: 'f1,m1', order: 3},
+    {id: 's1', name: 'Shaily', gender: 'female', born: '1994', died: '', place: 'Rewari, Haryana', note: '', parents: '', order: 4},
+    {id: 'k1', name: 'Kashvi Kakran', gender: 'female', born: '2021', died: '', place: 'Rewari, Haryana', note: 'Known at home as Kashu.', parents: 'v1,s1', order: 5}
+  ],
+  couples: [{id: 'cf1', a: 'f1', b: 'm1', status: 'married', order: 1}, {id: 'cv1', a: 'v1', b: 's1', status: 'married', order: 2}]
+};
+
+let people = [], couples = [], mode = 'loading', role = null, me = '', key = '', adminName = 'the family admin', version = 0;
+let sel = null, editing = false, armDel = false, photoDraft, undoStack = [], loaded = false, localGen = 0, pending = 0, pick = null;
+const canWrite = () => mode === 'local' || role === 'editor' || role === 'admin';
+const uid = () => Math.random().toString(36).slice(2, 10);
+const nm = p => (p && p.name) || 'Unnamed';
+const disp = p => { const n = nm(p); return n === n.toUpperCase() && /\p{Lu}{2}/u.test(n) ? n.toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu, (m, a, c) => a + c.toUpperCase()) : n; };
+const first = p => nm(p).split(/\s+/)[0];
+const initials = n => { const w = (n || '').split(/\s+/).map(x => x.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean); return (w.length > 2 ? [w[0], w.at(-1)] : w).map(x => [...x][0].toUpperCase()).join('') || '?'; };
+const years = p => p.died ? `${p.born || '?'} – ${p.died}` : p.born ? `Born ${p.born}` : '';
+const photoOf = p => p && typeof p.photo === 'string' && p.photo.length < 48000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo) ? p.photo : '';
+function paintAv(el, p) { const ph = photoOf(p); el.classList.toggle('photo', !!ph); el.classList.toggle('gone', !!p.died); el.style.backgroundImage = ph ? `url("${ph}")` : ''; el.textContent = ph ? '' : initials(p.name); }
+const status = t => { $('#status').textContent = t; };
+const ago = ms => { if (!ms) return 'Not opened yet'; const m = Math.round((Date.now() - ms) / 60000); return m < 2 ? 'Opened just now' : m < 60 ? `Opened ${m} minutes ago` : m < 1440 ? `Opened ${Math.round(m / 60)} hours ago` : `Opened ${Math.round(m / 1440)} days ago`; };
+
+// ---------- the family as a graph: up to two parents each, any number of marriages ----------
+const pids = p => String((p && p.parents) || '').split(',').filter(Boolean);
+let G = {by: new Map(), par: new Map(), kid: new Map(), prt: new Map(), gen: new Map(), clu: new Map(), clusters: []};
+const byId = id => G.by.get(id);
+const parentsOf = id => G.par.get(id) || [], kidsOf = id => G.kid.get(id) || [], partnersOf = id => G.prt.get(id) || [];
+const coupleOf = (a, b) => couples.find(c => (c.a === a && c.b === b) || (c.a === b && c.b === a));
+const siblingsOf = id => { const s = new Set(); for (const q of parentsOf(id)) for (const k of kidsOf(q)) if (k !== id) s.add(k); return [...s]; };
+const sameParents = (a, b) => { const A = parentsOf(a), B = parentsOf(b); return A.length === B.length && A.every(x => B.includes(x)); };
+const reach = (id, next) => { const s = new Set(), st = [...next(id)]; while (st.length) { const x = st.pop(); if (s.has(x)) continue; s.add(x); st.push(...next(x)); } return s; };
+const ancestors = id => reach(id, parentsOf), descendantsOf = id => reach(id, kidsOf);
+const descScore = (id, kid) => { let n = 0; const s = new Set(), st = [...kid.get(id)]; while (st.length && n < 5000) { const x = st.pop(); if (s.has(x)) continue; s.add(x); n++; st.push(...kid.get(x)); } return n; };
+function solveGen(by, par, kid, prt) {
+  // a child sits at least one level below each parent, partners share a level,
+  // and someone who married in is lifted to just above their own children
+  const g = new Map([...by.keys()].map(id => [id, 0])), N = by.size, cap = N * 6 + 20;
+  for (let it = 0; it < cap; it++) {
+    let ch = false;
+    for (const [id, ps] of par) if (ps.length) { const v = Math.max(...ps.map(q => g.get(q))) + 1; if (g.get(id) < v) { g.set(id, v); ch = true; } }
+    for (const [id, ps] of prt) for (const q of ps) if (g.get(q) < g.get(id)) { g.set(q, g.get(id)); ch = true; }
+    for (const [id, ps] of par) if (!ps.length && kid.get(id).length) { const v = Math.min(...kid.get(id).map(q => g.get(q))) - 1; if (g.get(id) < v) { g.set(id, v); ch = true; } }
+    if (!ch) break;
+    let big = false; for (const v of g.values()) if (v > N + 2) big = true; if (big) break;   // links that cannot all be true: stop instead of looping
+  }
+  const seen = new Set();   // each separate family group starts at generation 1
+  for (const s of by.keys()) {
+    if (seen.has(s)) continue; const comp = [], st = [s]; seen.add(s);
+    while (st.length) { const x = st.pop(); comp.push(x); for (const y of [...par.get(x), ...kid.get(x), ...prt.get(x)]) if (!seen.has(y)) { seen.add(y); st.push(y); } }
+    const mn = Math.min(...comp.map(x => g.get(x))); for (const x of comp) g.set(x, g.get(x) - mn);
+  }
+  return g;
+}
+function derive() {
+  const by = new Map(people.map(p => [p.id, p])), par = new Map(), kid = new Map(), prt = new Map();
+  for (const p of people) { par.set(p.id, [...new Set(pids(p))].filter(id => by.has(id) && id !== p.id).slice(0, 2)); kid.set(p.id, []); prt.set(p.id, []); }
+  for (const p of people) for (const q of par.get(p.id)) kid.get(q).push(p.id);
+  const bornN = id => parseInt(by.get(id).born) || 9e9, ord = id => Number(by.get(id).order) || 0;
+  for (const l of kid.values()) l.sort((a, b) => bornN(a) - bornN(b) || ord(a) - ord(b));
+  const cs = couples.filter(c => by.has(c.a) && by.has(c.b) && c.a !== c.b).sort((x, y) => (Number(x.order) || 0) - (Number(y.order) || 0));
+  for (const c of cs) { if (!prt.get(c.a).includes(c.b)) prt.get(c.a).push(c.b); if (!prt.get(c.b).includes(c.a)) prt.get(c.b).push(c.a); }
+  const gen = solveGen(by, par, kid, prt);
+  // a "cluster" is a person with their partners at the same level: they share one spot on a branch
+  const uf = new Map(people.map(p => [p.id, p.id])), find = x => { while (uf.get(x) !== x) { uf.set(x, uf.get(uf.get(x))); x = uf.get(x); } return x; };
+  for (const c of cs) if (gen.get(c.a) === gen.get(c.b)) uf.set(find(c.a), find(c.b));
+  const groups = new Map(); for (const p of people) { const r = find(p.id); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(p.id); }
+  const clu = new Map(), clusters = [];
+  for (const ids of groups.values()) {
+    const score = id => par.get(id).length * 100000 + descScore(id, kid);
+    ids.sort((a, b) => score(b) - score(a) || ord(a) - ord(b));
+    if (ids.length > 2) { const [h, ...rest] = ids; const left = rest.filter((_, i) => i % 2), right = rest.filter((_, i) => !(i % 2)); ids.splice(0, ids.length, ...left.reverse(), h, ...right); }
+    const c = {id: 'c' + ids[0], members: ids, gen: gen.get(ids[0])}; clusters.push(c); for (const id of ids) clu.set(id, c);
+  }
+  for (const c of clusters) {
+    c.up = [...new Set(c.members.flatMap(id => par.get(id).map(q => clu.get(q))))].filter(x => x && x !== c);
+    c.down = [...new Set(c.members.flatMap(id => kid.get(id).map(q => clu.get(q))))].filter(x => x && x !== c);
+  }
+  G = {by, par, kid, prt, gen, clu, clusters};
+}
+const genOf = id => G.gen.get(id) || 0;
+const label = (p, kind) => {
+  const g = p.gender, L = {parent: ['Father', 'Mother', 'Parent'], partner: ['Husband', 'Wife', 'Partner'], child: ['Son', 'Daughter', 'Child'], sibling: ['Brother', 'Sister', 'Brother or sister']}[kind];
+  return L[g === 'male' ? 0 : g === 'female' ? 1 : 2];
+};
+const canDelete = p => mode === 'local' || role === 'admin' || (role === 'editor' && p.mine);
+
+// ---------- talking to the Google Sheet ----------
+// Inside Google the page talks to the sheet directly; on the GitHub page it calls the same functions over the web,
+// without the phone's Google sign-in, so Android never sends it to the Drive app or the wrong account.
+const RUN = !!(window.google && google.script && google.script.run), API = !RUN && window.KFT_API || '';
+const GS = RUN || !!API;
+const call = (fn, ...a) => RUN ? new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a))
+  : fetch(API, {method: 'POST', body: JSON.stringify({fn, a}), credentials: 'omit', redirect: 'follow', headers: {'Content-Type': 'text/plain;charset=utf-8'}})
+      .then(r => r.json()).then(j => j.ok ? j.r : Promise.reject(new Error(j.e || 'failed')));
+const errCode = e => String(e && e.message || e || '');
+function lost(e) { if (errCode(e).includes('no-access')) { showGate('revoked'); return true; } return false; }
+const cleanP = p => ({name: String(p.name || ''), gender: p.gender === 'male' || p.gender === 'female' ? p.gender : '', born: String(p.born || ''), died: String(p.died || ''), place: String(p.place || ''), note: String(p.note || ''), photo: photoOf(p), parents: pids(p).slice(0, 2).join(','), order: Number(p.order) || 0});
+const cleanC = c => ({a: c.a, b: c.b, status: c.status || 'married', order: Number(c.order) || 0});
+let chain = Promise.resolve();
+function persist(prev) {
+  if (mode === 'local') { try { localStorage.setItem(LS, JSON.stringify({people, couples})); status('Saved on this device only'); } catch { status('Not saved'); } return; }
+  if (mode !== 'sheet') return;
+  const changes = [];
+  const diff = (t, before, now, clean) => {
+    const A = new Map(before.map(x => [x.id, x])), B = new Set(now.map(x => x.id));
+    for (const x of now) { const o = A.get(x.id); if (!o || JSON.stringify(clean(o)) !== JSON.stringify(clean(x))) { x.editedBy = me; x.editedAt = Date.now(); if (!o) x.mine = true; changes.push({t, id: x.id, data: clean(x)}); } }
+    for (const id of A.keys()) if (!B.has(id)) changes.push({t, id, data: null});
+  };
+  diff('p', prev.people, people, cleanP); diff('c', prev.couples, couples, cleanC);
+  if (!changes.length) return;
+  status('Saving…'); pending++; const gen = ++localGen;
+  chain = chain.then(() => call('saveChanges', changes, key)).then(res => {
+    pending--; version = res.version; status('Saved for the whole family');
+    if (gen === localGen && !editing) { people = res.people; couples = res.couples; refresh(); }
+  }).catch(e => {
+    pending--; if (lost(e)) return;
+    if (errCode(e).includes('not-allowed')) { status(`Only ${adminName} can remove people or marriages that someone else added.`); pullNow(); }
+    else status("Couldn't save. Check your connection and try again.");
+  });
+}
+function change(fn) {
+  if (!canWrite()) return;
+  const before = JSON.stringify({people, couples}), prev = JSON.parse(before);
+  fn();
+  undoStack.push(before); if (undoStack.length > 60) undoStack.shift(); $('#undo').disabled = false;
+  persist(prev); refresh();
+}
+$('#undo').addEventListener('click', () => {
+  const s = undoStack.pop(); if (!s) return;
+  const prev = {people, couples}, d = JSON.parse(s); people = d.people; couples = d.couples; persist(prev);
+  if (sel && !people.some(p => p.id === sel)) closeDrawer();
+  $('#undo').disabled = !undoStack.length; editing = false; refresh();
+});
+async function pullNow() {
+  if (mode !== 'sheet' || !role) return;
+  try { const r = await call('getPeople', key); version = r.version; if (pending || editing) return; people = r.people; couples = r.couples || []; if (sel && !people.some(p => p.id === sel)) closeDrawer(); refresh(); } catch (e) { lost(e); }
+}
+async function poll() {
+  if (mode !== 'sheet' || !role || pending || editing || document.hidden) return;
+  try { const v = await call('getVersion', key); if (v !== version) pullNow(); } catch (e) { lost(e); }
+}
+
+// ---------- opening the page ----------
+function goLocal() {
+  mode = 'local'; loaded = true; role = 'local';
+  let d = null; try { d = JSON.parse(localStorage.getItem(LS)); } catch {}
+  if (!d || !Array.isArray(d.people)) d = JSON.parse(JSON.stringify(STARTER));
+  people = d.people; couples = d.couples || [];
+  status('Offline copy: changes stay on this device.'); refresh(); lift();
+}
+function lift() { setTimeout(() => $('#veil').classList.add('off'), 500); }
+function showGate(why) {
+  role = null; people = []; couples = []; refresh(); closeDrawer(); lift();
+  $('#gmsg').textContent = why === 'revoked' ? `This link no longer works. Ask ${adminName} to send you a new one on WhatsApp.` : `To see it, ask ${adminName} to send you your personal link on WhatsApp, then open it on this phone or computer.`;
+  $('#gate').hidden = false;
+}
+async function start() {
+  let w;
+  $('#veilMsg').textContent = 'Opening the family tree…';
+  try { w = await call('whoAmI', key); } catch (e) { $('#veilMsg').textContent = "The family tree can't be reached: " + errCode(e); return; }
+  adminName = w.adminName || adminName; if (w.title) { $('#ttl').textContent = w.title; document.title = w.title; }
+  if (!w.role) return showGate(key ? 'revoked' : 'new');
+  role = w.role; me = w.name || ''; $('#gate').hidden = true;
+  $('#accessBtn').hidden = role !== 'admin'; $('#undo').hidden = !canWrite();
+  try { const r = await call('getPeople', key); people = r.people; couples = r.couples || []; version = r.version; loaded = true; refresh(); } catch (e) { if (!lost(e)) status("Couldn't load the tree: " + errCode(e)); }
+  lift();
+}
+(async () => {
+  await null;
+  if (!GS) return goLocal();
+  mode = 'sheet';
+  let k = '';
+  try { k = RUN ? await new Promise(ok => { google.script.url.getLocation(l => ok((l && l.parameter && l.parameter.k) || '')); setTimeout(() => ok(''), 3000); }) : (new URLSearchParams(location.search).get('k') || ''); } catch {}
+  if (!RUN && k) try { history.replaceState(null, '', location.pathname); } catch {}
+  k = String(k).replace(/[^A-Za-z0-9]/g, '');
+  if (k) { try { localStorage.setItem(LSK, k); } catch {} } else { try { k = localStorage.getItem(LSK) || ''; } catch {} }
+  key = k; await start();
+  setInterval(poll, 25000); document.addEventListener('visibilitychange', poll);
 })();
+$('#gadm').addEventListener('click', () => { $('#gpin').hidden = false; $('#gadm').hidden = true; $('#pin').focus(); });
+$('#gpin').addEventListener('submit', async e => {
+  e.preventDefault(); const er = $('#gerr'); er.textContent = 'Checking…';
+  try { key = await call('adminSignIn', $('#pin').value); try { localStorage.setItem(LSK, key); } catch {} $('#pin').value = ''; er.textContent = ''; await start(); }
+  catch (x) { const c = errCode(x); er.textContent = c.includes('locked') ? 'Too many wrong tries. Wait 15 minutes and try again.' : c.includes('pin-not-set') ? 'Set your own ADMIN_PIN in the Google script first.' : c.includes('wrong-pin') ? "That PIN isn't right." : "Couldn't check the PIN. Try again."; }
+});
+
+// ---------- drawers ----------
+const panel = $('#panel'), drawers = ['#panel', '#list', '#acc'].map(s => $(s));
+let famSet = new Set();
+function showDrawer(d) { for (const x of drawers) if (x !== d) { x.classList.remove('on'); x.hidden = true; } d.hidden = false; requestAnimationFrame(() => d.classList.add('on')); }
+function closeDrawer() {
+  if (editing) saveForm();
+  sel = null; editing = false; pick = null;
+  for (const d of drawers) { d.classList.remove('on'); setTimeout(() => { if (!d.classList.contains('on')) d.hidden = true; }, 260); }
+  famSet = new Set(); paintPins();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeDrawer(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (editing) { editing = false; renderPanel(); } else closeDrawer(); });
+function openPanel(id, edit) {
+  if (editing && sel && sel !== id) saveForm();
+  sel = id; editing = !!edit; armDel = false; photoDraft = undefined; pick = null;
+  const c = G.clu.get(id); famSet = new Set(c ? [c.id, ...c.up.map(x => x.id), ...c.down.map(x => x.id), ...siblingsOf(id).map(s => G.clu.get(s) && G.clu.get(s).id)] : []);
+  renderPanel(); panel.scrollTop = 0; showDrawer(panel); paintPins(); focusOn(id);
+}
+const X = '<button class="x" data-close aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+function chipFor(q, rl) {
+  const b = document.createElement('button'); b.className = 'chip'; b.dataset.go = q.id;
+  const a = document.createElement('span'); a.className = 'av'; paintAv(a, q);
+  const t = document.createElement('span'); t.textContent = disp(q);
+  b.append(a, t); if (rl) { const s = document.createElement('span'); s.className = 'rl'; s.textContent = rl; b.append(s); }
+  return b;
+}
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+function renderPanel() {
+  const p = byId(sel); if (!p) return;
+  if (editing) return renderEdit(p);
+  const ps = parentsOf(p.id), pts = partnersOf(p.id), sb = siblingsOf(p.id), ch = kidsOf(p.id), w = canWrite();
+  const pg = ps.map(id => byId(id).gender);
+  const adds = [];
+  if (ps.length < 2 && !pg.includes('male')) adds.push(['father', 'Father']);
+  if (ps.length < 2 && !pg.includes('female')) adds.push(['mother', 'Mother']);
+  adds.push(['spouse', p.gender === 'male' ? 'Wife' : p.gender === 'female' ? 'Husband' : 'Husband or wife'], ['son', 'Son'], ['daughter', 'Daughter'], ['brother', 'Brother'], ['sister', 'Sister']);
+  panel.innerHTML = X + `<div class="hd"><div class="av" id="pav"></div><div><h2 id="pnm"></h2><div class="yr" id="pyr"></div></div></div>
+    ${w ? `<div class="row top"><button class="btn pri" data-a="edit">Edit details and photo</button><span class="sp"></span>${canDelete(p) ? '<button class="btn warn" data-a="del">Delete</button>' : ''}</div>` : ''}
+    <p class="note" id="pnote"></p><dl id="rel"></dl>
+    ${w ? `<div class="sect"><span>Add a relative</span><div class="adds">${adds.map(([k, l]) => `<button class="btn add" data-add="${k}">+ ${l}</button>`).join('')}</div><div id="pickBox"></div>
+      <div class="lk"><span>Or link someone already in the tree</span><div class="rowf"><select id="lrel" aria-label="How they are related"><option value="parent">is their father or mother</option><option value="partner">is their husband or wife</option><option value="child">is their son or daughter</option><option value="sibling">is their brother or sister</option></select><input id="lq" class="in" placeholder="Type a name" aria-label="Find the person to link"></div><div class="lres" id="lres"></div></div></div>
+`
+    : '<p class="ro" id="vro"></p>'}
+    <p class="ro" id="pby" hidden></p>`;
+  if (!w) $('#vro').textContent = `You can explore the tree. If you'd like to add details or photos, ask ${adminName}.`;
+  paintAv($('#pav'), p); $('#pnm').textContent = disp(p);
+  $('#pyr').textContent = [years(p), p.place, `Generation ${genOf(p.id) + 1}`].filter(Boolean).join(' · ');
+  $('#pnote').textContent = p.note || ''; $('#pnote').hidden = !p.note;
+  const dl = $('#rel'), row = (k, items) => { if (!items.length) return; const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; for (const [q, rl] of items) dd.append(chipFor(q, rl)); dl.append(dt, dd); };
+  row('Parents', ps.map(id => [byId(id), label(byId(id), 'parent')]));
+  row(pts.length > 1 ? 'Marriages' : 'Married to', pts.map(id => { const c = coupleOf(p.id, id), q = byId(id), st = c && c.status, l = label(q, 'partner'); return [q, st === 'divorced' ? 'Former ' + l.toLowerCase() : st === 'widowed' ? 'Late ' + l.toLowerCase() : st === 'partner' ? 'Partner' : l]; }));
+  row('Brothers and sisters', sb.map(id => [byId(id), sameParents(p.id, id) ? label(byId(id), 'sibling') : 'Half-' + label(byId(id), 'sibling').toLowerCase()]));
+  const groups = new Map(); for (const id of ch) { const o = parentsOf(id).find(x => x !== p.id) || ''; if (!groups.has(o)) groups.set(o, []); groups.get(o).push(id); }
+  for (const [o, ids] of groups) row(o && groups.size > 1 ? `Children with ${first(byId(o))}` : 'Children', ids.map(id => [byId(id), label(byId(id), 'child')]));
+  dl.hidden = !dl.children.length;
+  if (p.editedAt) { const by = $('#pby'); by.textContent = (p.editedBy ? `Last updated by ${p.editedBy} on ` : 'Last updated ') + new Date(Number(p.editedAt)).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}); by.hidden = false; }
+  if (pick) renderPick(p);
+}
+function renderPick(p) {
+  const box = $('#pickBox'); if (!box) return;
+  box.innerHTML = '<div class="pick"><span></span><div class="adds"></div></div>';
+  box.querySelector('span').textContent = `Who is the other parent of the new ${pick}?`;
+  const ad = box.querySelector('.adds');
+  for (const id of partnersOf(p.id)) { const b = document.createElement('button'); b.className = 'btn'; b.dataset.other = id; b.textContent = nm(byId(id)); ad.append(b); }
+  const n = document.createElement('button'); n.className = 'btn'; n.dataset.other = '-'; n.textContent = 'Not in the tree yet'; ad.append(n);
+}
+function renderEdit(p) {
+  panel.innerHTML = X + `<form id="ef"><h2 style="margin-bottom:14px">Edit details</h2>
+    <div class="ph"><div class="av" id="phv"></div><div class="pb"><span>Photo (optional)</span><label class="btn">Add photo<input type="file" accept="image/*"></label><button type="button" class="btn" data-a="rmph">Remove</button><div class="err" id="phmsg"></div></div></div>
+    <label class="f"><span>Name</span><input name="name" autocomplete="off" required maxlength="80"></label>
+    <label class="f"><span>Gender (optional)</span><select name="gender"><option value="">Not set</option><option value="male">Male</option><option value="female">Female</option></select></label>
+    <div class="two"><label class="f"><span>Born</span><input name="born" inputmode="numeric" placeholder="Year" maxlength="12"></label><label class="f"><span>Died</span><input name="died" inputmode="numeric" placeholder="Year" maxlength="12"></label></div>
+    <label class="f"><span>Place</span><input name="place" placeholder="Village, town or city" maxlength="80"></label>
+    <label class="f"><span>Story or notes</span><textarea name="note" placeholder="A memory, a job, a favourite saying…" maxlength="2000"></textarea></label>
+    <div class="rel" id="links"><span>Links to other people</span></div>
+    <div class="row"><button type="button" class="btn" data-a="cancel">Cancel</button><span class="sp"></span><button class="btn pri">Save</button></div></form>`;
+  const f = $('#ef'); for (const k of ['name', 'gender', 'born', 'died', 'place', 'note']) f.elements[k].value = p[k] || '';
+  const L = $('#links');
+  for (const id of parentsOf(p.id)) {
+    const r = document.createElement('div'); r.className = 'rr'; r.innerHTML = '<b></b><button type="button" class="btn">Not their parent</button>';
+    r.querySelector('b').textContent = `${label(byId(id), 'parent')}: ${nm(byId(id))}`; r.querySelector('button').dataset.unparent = id; L.append(r);
+  }
+  for (const id of partnersOf(p.id)) {
+    const c = coupleOf(p.id, id), r = document.createElement('div'); r.className = 'rr';
+    r.innerHTML = '<b></b><select aria-label="Status of this marriage"><option value="married">Married</option><option value="partner">Partners</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option></select><button type="button" class="btn">Remove</button>';
+    r.querySelector('b').textContent = nm(byId(id)); r.querySelector('select').value = (c && c.status) || 'married'; r.querySelector('select').dataset.couple = c ? c.id : '';
+    r.querySelector('button').dataset.unpartner = id; L.append(r);
+  }
+  if (L.children.length === 1) { const e = document.createElement('p'); e.className = 'ro'; e.style.margin = '0'; e.textContent = 'No parents or marriages linked yet.'; L.append(e); }
+  showDraft(); f.elements.name.focus();
+}
+function showDraft() { const p = byId(sel), v = $('#phv'); if (p && v) paintAv(v, photoDraft === undefined ? p : {...p, photo: photoDraft}); }
+function saveForm() {
+  const f = $('#ef'), p = byId(sel); if (!f || !p) return;
+  const v = {name: f.elements.name.value.trim() || 'Unnamed', gender: f.elements.gender.value, born: f.elements.born.value.trim(), died: f.elements.died.value.trim(), place: f.elements.place.value.trim(), note: f.elements.note.value.trim()};
+  if (photoDraft !== undefined) v.photo = photoDraft;
+  const st = [...f.querySelectorAll('select[data-couple]')].filter(s => s.dataset.couple).map(s => [s.dataset.couple, s.value]);
+  editing = false; photoDraft = undefined;
+  const dirty = Object.keys(v).some(k => (p[k] || '') !== v[k]) || st.some(([id, s]) => { const c = couples.find(x => x.id === id); return c && (c.status || 'married') !== s; });
+  if (dirty) change(() => { Object.assign(people.find(x => x.id === sel), v); for (const [id, s] of st) { const c = couples.find(x => x.id === id); if (c) c.status = s; } });
+}
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { try { const n = 140, c = document.createElement('canvas'); c.width = c.height = n; const s = Math.min(img.naturalWidth, img.naturalHeight); c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, n, n); ok(c.toDataURL('image/jpeg', .72)); } catch (e) { no(e); } finally { URL.revokeObjectURL(url); } };
+    img.onerror = () => { URL.revokeObjectURL(url); no(); }; img.src = url;
+  });
+}
+panel.addEventListener('change', async e => {
+  if (e.target.id === 'lrel') return renderLinkResults();
+  if (e.target.type !== 'file') return; const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
+  try { photoDraft = await shrink(file); $('#phmsg').textContent = ''; showDraft(); } catch { $('#phmsg').textContent = "That file couldn't be read as a picture."; }
+});
+panel.addEventListener('submit', e => { e.preventDefault(); saveForm(); renderPanel(); });
+panel.addEventListener('input', e => { if (e.target.id === 'lq') renderLinkResults(); });
+panel.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, p = byId(sel);
+  if (a === 'edit') { editing = true; renderPanel(); }
+  if (a === 'cancel') { editing = false; photoDraft = undefined; renderPanel(); }
+  if (a === 'rmph') { photoDraft = ''; showDraft(); }
+  if (a === 'del') {
+    if (!armDel) { armDel = true; b.textContent = `Delete ${first(p)}? Relatives stay`; b.classList.add('arm'); return; }
+    const id = sel; closeDrawer(); change(() => { people = people.filter(x => x.id !== id); for (const q of people) if (pids(q).includes(id)) q.parents = pids(q).filter(x => x !== id).join(','); couples = couples.filter(c => c.a !== id && c.b !== id); });
+  }
+  if (b.dataset.unparent) { const id = b.dataset.unparent, who = sel; saveForm(); change(() => { const q = people.find(x => x.id === who); q.parents = pids(q).filter(x => x !== id).join(','); }); editing = true; renderPanel(); }
+  if (b.dataset.unpartner) { const id = b.dataset.unpartner, who = sel; saveForm(); change(() => { couples = couples.filter(c => !((c.a === who && c.b === id) || (c.a === id && c.b === who))); }); editing = true; renderPanel(); }
+  if (b.dataset.go) openPanel(b.dataset.go);
+  if (b.dataset.add) addRelative(b.dataset.add, sel);
+  if (b.dataset.other) addRelative(pick, sel, b.dataset.other);
+  if (b.dataset.link) linkExisting($('#lrel').value, sel, b.dataset.link);
+});
+const newPerson = x => Object.assign({id: uid(), name: 'New person', gender: '', born: '', died: '', place: '', note: '', photo: '', parents: '', order: Date.now()}, x);
+const newCouple = (a, b) => ({id: uid(), a, b, status: 'married', order: Date.now()});
+function addRelative(kind, id, other) {
+  const p = byId(id); if (!p) return; let np;
+  const F = first(p);
+  if ((kind === 'son' || kind === 'daughter') && other === undefined) {
+    const pts = partnersOf(id);
+    if (pts.length > 1) { pick = kind; renderPanel(); return; }
+    other = pts[0] || '-';
+  }
+  change(() => {
+    const t = people.find(x => x.id === id);
+    if (kind === 'father' || kind === 'mother') {
+      const ex = pids(t); np = newPerson({name: `${F}'s ${kind}`, gender: kind === 'father' ? 'male' : 'female'}); people.push(np);
+      t.parents = [...ex, np.id].slice(0, 2).join(',');
+      if (ex.length === 1 && !coupleOf(ex[0], np.id)) couples.push(newCouple(ex[0], np.id));
+    }
+    if (kind === 'spouse') { const g = t.gender === 'male' ? 'female' : t.gender === 'female' ? 'male' : ''; np = newPerson({name: g === 'female' ? `${F}'s wife` : g === 'male' ? `${F}'s husband` : `${F}'s partner`, gender: g}); people.push(np); couples.push(newCouple(t.id, np.id)); }
+    if (kind === 'son' || kind === 'daughter') { np = newPerson({name: `${F}'s ${kind}`, gender: kind === 'son' ? 'male' : 'female', parents: [t.id, other && other !== '-' ? other : ''].filter(Boolean).join(',')}); people.push(np); }
+    if (kind === 'brother' || kind === 'sister') {
+      if (!pids(t).length) { const pp = newPerson({name: `${F}'s parent`}); people.push(pp); t.parents = pp.id; }
+      np = newPerson({name: `${F}'s ${kind}`, gender: kind === 'brother' ? 'male' : 'female', parents: t.parents}); people.push(np);
+    }
+  });
+  pick = null; if (np) openPanel(np.id, true);
+}
+function linkCheck(rel, id, cid) {   // why a link would be impossible, or '' when it is fine
+  if (cid === id) return 'same';
+  if (rel === 'parent') return parentsOf(id).length >= 2 ? 'full' : parentsOf(id).includes(cid) ? 'already' : descendantsOf(id).has(cid) ? 'loop' : '';
+  if (rel === 'child') return parentsOf(cid).length >= 2 ? 'full' : kidsOf(id).includes(cid) ? 'already' : ancestors(id).has(cid) ? 'loop' : '';
+  if (rel === 'partner') return partnersOf(id).includes(cid) ? 'already' : ancestors(id).has(cid) || descendantsOf(id).has(cid) ? 'loop' : '';
+  if (rel === 'sibling') { if (siblingsOf(id).includes(cid)) return 'already'; const a = parentsOf(id).length, b = parentsOf(cid).length; return a && b ? 'both' : ancestors(id).has(cid) || descendantsOf(id).has(cid) ? 'loop' : ''; }
+  return 'x';
+}
+const WHY = {same: 'that is the same person', full: 'already has two parents', already: 'already linked', loop: 'would make someone their own ancestor', both: 'both already have parents; link the parents instead', none: 'add a parent to one of them first'};
+function renderLinkResults() {
+  const box = $('#lres'), q = ($('#lq').value || '').trim().toLowerCase(), rel = $('#lrel').value; box.textContent = ''; if (!q) return;
+  const hits = people.filter(x => x.id !== sel && (nm(x) + ' ' + (x.place || '')).toLowerCase().includes(q)).slice(0, 8);
+  if (!hits.length) { const e = document.createElement('p'); e.className = 'ro'; e.textContent = 'No one by that name. Use the add buttons above instead.'; box.append(e); return; }
+  for (const x of hits) {
+    const why = linkCheck(rel, sel, x.id), b = document.createElement('button'); b.className = 'pr'; b.type = 'button'; if (!why) b.dataset.link = x.id; else b.disabled = true;
+    b.innerHTML = '<span class="av"></span><span class="tx"><b></b><small></small></span>'; paintAv(b.querySelector('.av'), x); b.querySelector('b').textContent = nm(x);
+    b.querySelector('small').textContent = why ? `Can't link: ${WHY[why] || 'not possible'}` : [years(x), `Generation ${genOf(x.id) + 1}`].filter(Boolean).join(' · ');
+    box.append(b);
+  }
+}
+function linkExisting(rel, id, cid) {
+  if (linkCheck(rel, id, cid)) return;
+  const who = nm(byId(cid));
+  change(() => {
+    const t = people.find(x => x.id === id), c = people.find(x => x.id === cid);
+    if (rel === 'parent') { const ex = pids(t); t.parents = [...ex, cid].join(','); if (ex.length === 1 && !coupleOf(ex[0], cid)) couples.push(newCouple(ex[0], cid)); }
+    if (rel === 'child') c.parents = [...pids(c), id].join(',');
+    if (rel === 'partner') couples.push(newCouple(id, cid));
+    if (rel === 'sibling') { if (pids(t).length) c.parents = t.parents; else if (pids(c).length) t.parents = c.parents; else { const pp = newPerson({name: `Parent of ${first(t)} and ${first(c)}`}); people.push(pp); t.parents = c.parents = pp.id; } }
+  });
+  status(`Linked ${who}`); renderPanel();
+}
+$('#seed').addEventListener('submit', e => { e.preventDefault(); const n = $('#seedName').value.trim(); if (!n) return; change(() => { people = [newPerson({name: n})]; couples = []; }); $('#seedName').value = ''; });
+
+// ---------- everyone, by generation ----------
+$('#peopleBtn').addEventListener('click', () => { if (!$('#list').hidden && $('#list').classList.contains('on')) return closeDrawer(); if (editing) saveForm(); sel = null; showDrawer($('#list')); renderList(); if (innerWidth > 700) $('#lfind').focus(); });
+$('#lfind').addEventListener('input', renderList);
+function renderList() {
+  const q = $('#lfind').value.trim().toLowerCase(), groups = [];
+  for (const p of people) { if (q && !(nm(p) + ' ' + (p.place || '')).toLowerCase().includes(q)) continue; const d = genOf(p.id); (groups[d] = groups[d] || []).push(p); }
+  const body = $('#lbody'); body.textContent = '';
+  let n = 0;
+  groups.forEach((g, d) => {
+    if (!g) return; n += g.length;
+    g.sort((a, b) => (parseInt(a.born) || 9e9) - (parseInt(b.born) || 9e9));
+    const h = document.createElement('div'); h.className = 'gen'; h.innerHTML = '<span></span><span></span>';
+    h.children[0].textContent = `Generation ${d + 1}${d === 0 ? ' · eldest' : ''}`; h.children[1].textContent = `${g.length} ${g.length === 1 ? 'person' : 'people'}`; body.append(h);
+    for (const p of g) {
+      const b = document.createElement('button'); b.className = 'pr'; b.dataset.go = p.id; b.innerHTML = '<span class="av"></span><span class="tx"><b></b><small></small></span>';
+      paintAv(b.querySelector('.av'), p); b.querySelector('b').textContent = disp(p);
+      const pt = partnersOf(p.id)[0], pa = parentsOf(p.id).map(id => first(byId(id)));
+      b.querySelector('small').textContent = [years(p), pa.length ? 'child of ' + pa.join(' and ') : pt ? 'married to ' + first(byId(pt)) : p.place].filter(Boolean).join(' · ') || ' ';
+      body.append(b);
+    }
+  });
+  $('#lsub').textContent = q ? `${n} found` : `${people.length} people across ${groups.filter(Boolean).length} generations`;
+  if (!n) { const p = document.createElement('p'); p.className = 'ro'; p.textContent = 'No one by that name yet.'; body.append(p); }
+}
+$('#lbody').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) openPanel(b.dataset.go); });
+
+// ---------- family access (admin) ----------
+let acc = {url: '', members: []}, armRm = null;
+$('#accessBtn').addEventListener('click', async () => { if (editing) saveForm(); sel = null; showDrawer($('#acc')); paintPins(); renderMembers(); try { acc = await call('listMembers', key); renderMembers(); } catch (e) { if (!lost(e)) $('#merr').textContent = "Couldn't load the list. Try again."; } });
+$('#addm').addEventListener('submit', async e => {
+  e.preventDefault(); const name = $('#mname').value.trim(); if (!name) return; $('#merr').textContent = 'Creating…';
+  try { acc = await call('addMember', key, name, $('#mrole').value); $('#mname').value = ''; $('#merr').textContent = ''; renderMembers(acc.members.at(-1).key); } catch (x) { if (!lost(x)) $('#merr').textContent = "Couldn't create the link. Try again."; }
+});
+const linkFor = m => acc.url + (acc.url.includes('?') ? '&' : '?') + 'k=' + m.key;
+// written without a double slash: Google's script host cuts a line at two slashes
+const waFor = m => 'https:' + '/' + '/wa.me/?text=' + encodeURIComponent(`Hello ${m.name}! Here is your personal link to our ${$('#ttl').textContent}. ${m.role === 'editor' ? 'You can explore it and add names, dates, stories and photos.' : 'You can explore the whole family.'} Please keep this link to yourself, it is just for you.\n\n${linkFor(m)}\n\nIf it doesn't open inside WhatsApp, tap the three dots and choose Open in Chrome.`);
+function renderMembers(fresh) {
+  const box = $('#mlist'); box.textContent = '';
+  if (!acc.members.length) { const p = document.createElement('p'); p.className = 'ro'; p.textContent = 'No one invited yet. Add a name above to create their private link.'; box.append(p); return; }
+  for (const m of [...acc.members].reverse()) {
+    const d = document.createElement('div'); d.className = 'mem'; d.dataset.k = m.key;
+    d.innerHTML = `<div class="top"><b></b><select aria-label="What they can do"><option value="viewer">Can view</option><option value="editor">Can add details</option></select></div><small></small>
+      <div class="acts"><a class="btn wa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn" data-m="copy" type="button">Copy link</button><button class="btn warn" data-m="rm" type="button">Remove</button></div>`;
+    d.querySelector('b').textContent = m.name; d.querySelector('select').value = m.role; d.querySelector('small').textContent = ago(m.lastSeen);
+    d.querySelector('a').href = waFor(m);
+    if (m.key === fresh) { d.style.background = 'var(--soft)'; d.style.borderRadius = '14px'; d.style.padding = '14px 10px'; }
+    box.append(d);
+  }
+}
+$('#mlist').addEventListener('change', async e => {
+  const s = e.target.closest('select'); if (!s) return; const k = s.closest('.mem').dataset.k;
+  try { acc = await call('setMemberRole', key, k, s.value); renderMembers(); status('Access updated'); } catch (x) { if (!lost(x)) status("Couldn't change that. Try again."); }
+});
+$('#mlist').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.closest('.mem'), m = acc.members.find(x => x.key === d.dataset.k); if (!m) return;
+  if (b.dataset.m === 'copy') {
+    const link = linkFor(m);
+    try { await navigator.clipboard.writeText(link); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy link', 1600); }
+    catch { if (!d.querySelector('.linkbox')) { const i = document.createElement('input'); i.className = 'linkbox'; i.readOnly = true; i.value = link; i.setAttribute('aria-label', 'Link for ' + m.name); d.append(i); } const i = d.querySelector('.linkbox'); i.focus(); i.select(); b.textContent = 'Press and hold to copy'; }
+  }
+  if (b.dataset.m === 'rm') {
+    if (armRm !== m.key) { armRm = m.key; b.textContent = 'Remove their access?'; b.classList.add('arm'); setTimeout(() => { if (armRm === m.key) { armRm = null; b.textContent = 'Remove'; b.classList.remove('arm'); } }, 4000); return; }
+    armRm = null; try { acc = await call('removeMember', key, m.key); renderMembers(); status(`${m.name}'s link no longer works`); } catch (x) { if (!lost(x)) status("Couldn't remove that. Try again."); }
+  }
+});
+$('#signout').addEventListener('click', () => { try { localStorage.removeItem(LSK); } catch {} key = ''; showGate('new'); });
+
+// ---------- search ----------
+let findIdx = -1;
+const hitQ = () => $('#find').value.trim().toLowerCase();
+$('#find').addEventListener('input', () => { findIdx = -1; paintPins(); });
+$('#find').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return; e.preventDefault(); const q = hitQ(); if (!q) return;
+  const list = people.filter(p => nm(p).toLowerCase().includes(q)); if (!list.length) return;
+  findIdx = (findIdx + 1) % list.length; openPanel(list[findIdx].id);
+});
+
+// ---------- cards over the scene: one pin per couple, one card per person ----------
+const pins = $('#pins');
+let structKey = '';
+function refresh() {
+  derive();
+  const n = people.length;
+  $('#empty').hidden = !(!n && canWrite() && (mode === 'local' || (mode === 'sheet' && loaded)));
+  const gens = n ? Math.max(...people.map(p => genOf(p.id))) + 1 : 0;
+  const who = role === 'admin' ? 'You are the admin' : role === 'editor' ? 'You can add details' : role === 'viewer' ? 'View only' : '';
+  $('#meta').textContent = n ? [`${n} ${n === 1 ? 'person' : 'people'}`, `${gens} ${gens === 1 ? 'generation' : 'generations'}`, who].filter(Boolean).join(' · ') : '';
+  $('#undo').hidden = !canWrite();
+  const k2 = people.map(p => p.id + '<' + pids(p).join('+') + (p.died ? 'd' : '') + '#' + (p.born || '')).sort().join(',') + '|' + couples.map(c => c.a + '=' + c.b).sort().join(',');
+  if (k2 !== structKey) { structKey = k2; buildPins(); T && buildTree(); }
+  paintPins();
+  if (sel && !editing && !panel.hidden) { if (byId(sel)) renderPanel(); else closeDrawer(); }
+  if (!$('#list').hidden) renderList();
+}
+function buildPins() {
+  pins.innerHTML = '';
+  for (const c of G.clusters) {
+    const pin = document.createElement('div'); pin.className = 'pin'; pin.dataset.id = c.id; pin._mode = 'full';
+    pin.classList.toggle('cpl', c.members.length > 1);
+    c.members.forEach((id, i) => {
+      if (i) { const r = document.createElement('span'); r.className = 'ring'; r.dataset.a = c.members[i - 1]; r.dataset.b = id; r.setAttribute('aria-hidden', 'true'); pin.append(r); }
+      const b = document.createElement('button'); b.className = 'tag'; b.dataset.id = id; b.type = 'button';
+      b.innerHTML = '<span class="av"></span><span class="tx"><b></b><small></small></span>'; pin.append(b);
+    });
+    pins.append(pin);
+  }
+}
+function paintPins() {
+  const q = hitQ();
+  for (const b of pins.querySelectorAll('.tag')) {
+    const p = byId(b.dataset.id); if (!p) continue;
+    paintAv(b.querySelector('.av'), p); b.querySelector('b').textContent = disp(p);
+    const s = b.querySelector('small'), y = years(p); s.textContent = y; s.hidden = !y;
+    b.setAttribute('aria-label', nm(p) + (y ? ', ' + y : ''));
+    b.classList.toggle('sel', p.id === sel); b.classList.toggle('hit', !!q && nm(p).toLowerCase().includes(q));
+  }
+  for (const r of pins.querySelectorAll('.ring')) { const cp = coupleOf(r.dataset.a, r.dataset.b), st = cp ? cp.status : 'none'; r.dataset.st = st; r.title = st === 'divorced' ? 'Divorced' : st === 'widowed' ? 'Widowed' : st === 'none' ? '' : 'Married'; }
+
+}
+pins.addEventListener('click', e => { const b = e.target.closest('.tag'); if (b) openPanel(b.dataset.id); });
+// ---------- the tree: drawn flat and face-on, so no one ever hides behind anyone else ----------
+let T = null;
+const rnd = seed => { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const LIGHTS = {
+  day: {sky: ['#4f8fd0', '#9dc6ec', '#e4f0f2'], sun: [0.8, 0.15, 'rgba(255,250,225,', 1], hills: ['#a7c2c7', '#8cae95', '#6e9a62'], grass: ['#78a352', '#4b7a33'], leaf: [[44, 96, 46], [82, 140, 60], [150, 192, 92]], bark: ['#6b4a33', '#8a6646', '#3f2b1e'], ring: '#e3a83a', vine: '#7d8f4e', stars: 0, haze: 'rgba(255,255,255,.18)'},
+  gold: {sky: ['#3e5584', '#c98d7a', '#f3c99a'], sun: [0.3, 0.6, 'rgba(255,214,150,', 1], hills: ['#8f7f98', '#6f6c6e', '#5d6b45'], grass: ['#7a8a44', '#4a5a2a'], leaf: [[70, 118, 54], [118, 150, 62], [196, 178, 92]], bark: ['#5e3f2c', '#8a5d3e', '#35241a'], ring: '#f0b44a', vine: '#8a8a52', stars: 0, haze: 'rgba(255,200,150,.16)'},
+  night: {sky: ['#060b1c', '#14244a', '#2c3f66'], sun: [0.8, 0.14, 'rgba(225,235,255,', 0.9], hills: ['#26344f', '#1d2b3e', '#16242a'], grass: ['#1f3324', '#132116'], leaf: [[34, 70, 52], [52, 94, 66], [86, 128, 92]], bark: ['#2e2420', '#46362c', '#1a1411'], ring: '#d9b25c', vine: '#4c5a44', stars: 1, haze: 'rgba(140,170,255,.10)'}
+};
+let light = 'day'; try { light = localStorage.getItem(LSL) || 'day'; if (!LIGHTS[light]) light = 'day'; } catch {}
+const CW = 172, CH = 60, CG = 30, ROWH = 196, BASE = 200;
+
+function leafSprite(L, seed, dark) {   // one round clump of small pointed leaves, lit from the top left
+  const n = 220, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), r = rnd(seed);
+  for (let i = 0; i < 420; i++) {
+    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.7) * n * 0.41, px = n / 2 + Math.cos(a) * d, py = n / 2 + Math.sin(a) * d * 0.82;
+    const lit = Math.max(0, Math.min(1, 0.5 - (py - n / 2) / n * 1.4 - (px - n / 2) / n * 0.6 + (r() - 0.5) * 0.55 + i / 420 * 0.25));
+    const k = lit < 0.5 ? 0 : 1, t = lit < 0.5 ? lit * 2 : (lit - 0.5) * 2, A = L.leaf[k], B = L.leaf[k + 1], f = dark ? 0.45 : 1;
+    const col = A.map((v, j) => Math.round((v + (B[j] - v) * t) * f)), ln = 7 + r() * 6, wd = 3 + r() * 2;
+    x.save(); x.translate(px, py); x.rotate(a + (r() - 0.5) * 1.6); x.fillStyle = `rgb(${col})`;
+    x.beginPath(); x.moveTo(-ln, 0); x.quadraticCurveTo(0, -wd * 1.6, ln, 0); x.quadraticCurveTo(0, wd * 1.6, -ln, 0); x.fill();
+    if (!dark) { x.strokeStyle = 'rgba(255,255,255,.14)'; x.lineWidth = 0.7; x.beginPath(); x.moveTo(-ln * 0.8, 0); x.lineTo(ln * 0.8, 0); x.stroke(); }
+    x.restore();
+  }
+  return c;
+}
+const makeSprites = L => [0, 1, 2, 3].map(i => leafSprite(L, 'leaf' + i)).concat([0, 1, 2, 3].map(i => leafSprite(L, 'leaf' + i, true)));
+
+function initView() {
+  const stage = $('#stage'), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  if (!ctx) return null;
+  cv.id = 'scene'; cv.setAttribute('aria-hidden', 'true'); stage.prepend(cv);
+  const t = {cv, ctx, W: 0, H: 0, dpr: 1, v: {x: 0, y: 0, s: 1}, to: null, dirty: true, nodes: {}, branches: [], leaves: [], rings: [], trunks: [], box: null, sprites: [], stars: []};
+  const sr = rnd('stars'); for (let i = 0; i < 160; i++) t.stars.push([sr(), sr() * 0.7, sr() * 1.3 + 0.3, sr()]);
+  t.size = () => { t.dpr = Math.min(devicePixelRatio || 1, 2); t.W = stage.clientWidth; t.H = stage.clientHeight; cv.width = Math.round(t.W * t.dpr); cv.height = Math.round(t.H * t.dpr); cv.style.width = t.W + 'px'; cv.style.height = t.H + 'px'; t.dirty = true; };
+  t.size();
+  t.sprites = makeSprites(LIGHTS[light]);
+  return t;
+}
+
+// columns: every couple gets its own slot on its generation's row, so cards can never overlap
+function layoutRows() {
+  const rows = new Map(), wOf = c => c.members.length * CW + (c.members.length - 1) * CG;
+  for (const c of G.clusters) { if (!rows.has(c.gen)) rows.set(c.gen, []); rows.get(c.gen).push(c); c.w = wOf(c); }
+  const desc = new Map(), dcount = c => { if (desc.has(c.id)) return desc.get(c.id); desc.set(c.id, 0); let n = 0; for (const d of c.down) n += 1 + dcount(d); desc.set(c.id, n); return n; };
+  for (const c of G.clusters) dcount(c);
+  // first order: walk down from the oldest people, children in order of birth
+  const seen = new Set(), ord = new Map(), cnt = new Map(), bornOf = c => Math.min(...c.members.map(id => parseInt(byId(id).born) || 9e9));
+  const roots = G.clusters.filter(c => !c.up.length).sort((a, b) => a.gen - b.gen || desc.get(b.id) - desc.get(a.id));
+  const visit = c => { if (seen.has(c.id)) return; seen.add(c.id); const k = cnt.get(c.gen) || 0; ord.set(c.id, k); cnt.set(c.gen, k + 1); for (const d of [...c.down].sort((a, b) => bornOf(a) - bornOf(b))) visit(d); };
+  for (const r of roots) visit(r);
+  for (const [, row] of rows) row.sort((a, b) => ord.get(a.id) - ord.get(b.id));
+  const gens = [...rows.keys()].sort((a, b) => a - b), x = new Map();
+  const memX = (c, id) => x.get(c.id) - c.w / 2 + c.members.indexOf(id) * (CW + CG) + CW / 2;
+  const pack = row => { let at = 0; row.forEach((c, i) => { if (i) at += row[i - 1].w / 2 + gapOf(row[i - 1], c) + c.w / 2; x.set(c.id, at); }); };
+  const gapOf = (a, b) => (a.up.length && a.up.some(u => b.up.includes(u))) ? 70 : 120;
+  for (const g of gens) pack(rows.get(g));
+  // where a couple would like to sit: over the middle of the people it connects to
+  const want = (c, dir) => {
+    let s = 0, n = 0;
+    if (dir !== 'down') for (const id of c.members) for (const q of G.par.get(id)) { const u = G.clu.get(q); if (u && u !== c && x.has(u.id)) { s += memX(u, q) * 1; n += 1; } }
+    if (dir !== 'up') for (const id of c.members) for (const k of G.kid.get(id)) { const d = G.clu.get(k); if (d && d !== c && x.has(d.id)) { s += memX(d, k) * 0.8; n += 0.8; } }
+    return n ? s / n : null;
+  };
+  const reorder = (row, dir) => {   // barycentre sort, ties keep the family walk's order
+    const key = new Map(row.map((c, i) => { const w = want(c, dir); return [c.id, w == null ? x.get(c.id) : w]; }));
+    row.sort((a, b) => key.get(a.id) - key.get(b.id) || ord.get(a.id) - ord.get(b.id));
+  };
+  const place = (row, dir) => {   // nearest positions to the wishes that keep every gap (pool adjacent violators)
+    const off = [0]; for (let i = 1; i < row.length; i++) off.push(off[i - 1] + row[i - 1].w / 2 + gapOf(row[i - 1], row[i]) + row[i].w / 2);
+    const blocks = [];
+    row.forEach((c, i) => { const w = want(c, dir); const tg = (w == null ? x.get(c.id) : w) - off[i], wt = w == null ? 0.15 : 1 + Math.min(4, (desc.get(c.id) || 0) * 0.15); blocks.push({v: tg, w: wt, n: 1}); while (blocks.length > 1 && blocks.at(-2).v > blocks.at(-1).v) { const b = blocks.pop(), a = blocks.at(-1); a.v = (a.v * a.w + b.v * b.w) / (a.w + b.w); a.w += b.w; a.n += b.n; } });
+    let i = 0; for (const b of blocks) for (let k = 0; k < b.n; k++, i++) x.set(row[i].id, b.v + off[i]);
+  };
+  for (let it = 0; it < 4; it++) { for (const g of gens) { reorder(rows.get(g), 'up'); pack(rows.get(g)); } for (const g of [...gens].reverse()) reorder(rows.get(g), 'down'); for (const g of gens) pack(rows.get(g)); }
+  for (let it = 0; it < 14; it++) { for (const g of gens) place(rows.get(g), it < 2 ? 'up' : null); for (const g of [...gens].reverse()) place(rows.get(g), null); }
+  const out = {};
+  for (const c of G.clusters) out[c.id] = {c, x: x.get(c.id), y: -(BASE + c.gen * ROWH), w: c.w};
+  return {out, memX: (c, id) => out[c.id].x - c.w / 2 + c.members.indexOf(id) * (CW + CG) + CW / 2, desc};
+}
+
+function buildTree() {
+  if (!T) return;
+  const {out, memX, desc} = layoutRows(); T.nodes = out; T.branches = []; T.leaves = []; T.rings = []; T.trunks = [];
+  const r = rnd(structKey.length + ':' + people.length);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity;
+  for (const id in out) { const n = out[id]; x0 = Math.min(x0, n.x - n.w / 2); x1 = Math.max(x1, n.x + n.w / 2); y0 = Math.min(y0, n.y - CH / 2); }
+  if (!G.clusters.length) { x0 = -200; x1 = 200; y0 = -300; }
+  T.box = {x0: x0 - 60, x1: x1 + 60, y0: y0 - 90, y1: 40};
+  const th = k => Math.min(20, 5 + Math.sqrt(k + 1) * 2.4);
+  const main = new Set(), st = G.clusters.filter(c => !c.up.length && c.gen === 0);
+  while (st.length) { const c = st.pop(); if (main.has(c.id)) continue; main.add(c.id); st.push(...c.down); }
+  if (!main.size) for (const c of G.clusters) main.add(c.id);
+  for (const c of G.clusters) {
+    const n = out[c.id];
+    // branches up to each child, starting between that child's parents
+    for (const id of c.members) for (const k of G.kid.get(id)) {
+      const d = G.clu.get(k); if (!d || d === c) continue;
+      const ps = G.par.get(k).filter(q => c.members.includes(q)); if (ps[0] !== id) continue;
+      const sx = ps.reduce((s, q) => s + memX(c, q), 0) / ps.length, ex = memX(d, k), sy = n.y - CH / 2 + 6, ey = out[d.id].y + CH / 2 - 4;
+      const other = G.par.get(k).find(q => !c.members.includes(q)), w = th(desc.get(d.id) || 0);
+      const graft = !main.has(c.id); T.branches.push({sx, sy, ex, ey, w0: graft ? 6 : Math.max(w, 6) + 2, w1: graft ? 4 : Math.max(4, w * 0.62), graft});
+      const m = 0.5 + (r() - 0.5) * 0.2; T.leaves.push({x: sx + (ex - sx) * m + (r() - 0.5) * 30, y: sy + (ey - sy) * m, s: 70 + r() * 40, k: (r() * 4) | 0});
+    }
+    // partners side by side, joined by a small pair of rings
+    for (let i = 1; i < c.members.length; i++) { const a = c.members[i - 1], b = c.members[i], cp = coupleOf(a, b); if (cp) T.rings.push({x: (memX(c, a) + memX(c, b)) / 2, y: n.y, st: cp.status}); }
+    // leaves gathered around everyone; the youngest branches are the leafiest
+    const young = c.down.length ? 0.7 : 1, m = Math.ceil(n.w / 45) + 3;
+    for (let i = 0; i < m; i++) T.leaves.push({x: n.x + (r() - 0.5) * n.w * 0.9, y: n.y - 18 + (r() - 0.62) * 90, s: (80 + r() * 70) * young, k: (r() * 4) | 0});
+    if (!c.up.length) {
+      if (c.gen === 0 || !c.down.length) T.trunks.push({x: n.x, y: n.y + CH / 2 - 4, w: c.gen === 0 ? th(desc.get(c.id) || 0) * 1.6 + 10 : 8, ground: c.gen === 0});
+    }
+  }
+  T.leaves.sort((a, b) => a.y - b.y);
+  for (const id in out) {
+    const n = out[id], pin = pins.querySelector(`.pin[data-id="${CSS.escape(id)}"]`);
+    if (pin) { pin.style.left = (n.x - n.w / 2) + 'px'; pin.style.top = (n.y - CH / 2) + 'px'; pin.style.width = n.w + 'px'; }
+  }
+  if (!T.fitted) { T.fitted = true; fit(true, true); }
+  T.dirty = true;
+}
+
+// ---------- drawing ----------
+function draw() {
+  const t = T, x = t.ctx, L = LIGHTS[light], {W, H, dpr} = t, {s} = t.v, ox = t.v.x, oy = t.v.y;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const gy = oy;   // the ground line on screen
+  const sky = x.createLinearGradient(0, 0, 0, Math.max(H * 0.6, gy));
+  sky.addColorStop(0, L.sky[0]); sky.addColorStop(0.62, L.sky[1]); sky.addColorStop(1, L.sky[2]); x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  if (L.stars) for (const [a, b, z, tw] of t.stars) { x.fillStyle = `rgba(255,255,255,${0.35 + tw * 0.5})`; x.beginPath(); x.arc(a * W, b * H, z, 0, 7); x.fill(); }
+  const [sxp, syp, sc, sa] = L.sun, cx = W * sxp, cy = Math.min(H * syp, gy - 40), g = x.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.45);
+  g.addColorStop(0, sc + (0.9 * sa) + ')'); g.addColorStop(0.08, sc + (0.45 * sa) + ')'); g.addColorStop(1, sc + '0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = sc + sa + ')'; x.beginPath(); x.arc(cx, cy, light === 'night' ? 22 : 30, 0, 7); x.fill();
+  // rolling hills, each layer drifting a little with the view
+  const hz = Math.min(gy, H * 1.4);
+  L.hills.forEach((col, i) => {
+    const amp = 26 + i * 10, base = hz - 70 + i * 34, par = 0.08 + i * 0.12, ph = (ox * par) / 300 + i * 1.7;
+    x.fillStyle = col; x.beginPath(); x.moveTo(0, H);
+    for (let px = 0; px <= W + 20; px += 20) { const u = px / 300 - ph; x.lineTo(px, base - amp * (0.6 * Math.sin(u) + 0.3 * Math.sin(u * 2.3 + i) + 0.1 * Math.sin(u * 5.1))); }
+    x.lineTo(W, H); x.closePath(); x.fill();
+    x.fillStyle = L.haze; x.fillRect(0, base - amp - 10, W, H);
+  });
+  const gr = x.createLinearGradient(0, gy, 0, Math.max(gy + 1, H)); gr.addColorStop(0, L.grass[0]); gr.addColorStop(1, L.grass[1]);
+  x.fillStyle = gr; x.beginPath(); x.moveTo(0, gy + 6); for (let px = 0; px <= W + 40; px += 40) x.lineTo(px, gy + 4 * Math.sin((px - ox) / 90)); x.lineTo(W, H); x.lineTo(0, H); x.fill();
+  // the tree itself, in world units
+  x.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
+  const vx0 = -ox / s - 200, vx1 = (W - ox) / s + 200, vy0 = -oy / s - 200, vy1 = (H - oy) / s + 200;
+  for (const k of t.trunks) if (k.ground) { const sh = x.createRadialGradient(k.x, 4, 0, k.x, 4, k.w * 5); sh.addColorStop(0, 'rgba(0,0,0,.28)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = sh; x.beginPath(); x.ellipse(k.x, 4, k.w * 5, k.w * 1.1, 0, 0, 7); x.fill(); }
+  const bark = (x0, w) => { const b = x.createLinearGradient(x0 - w, 0, x0 + w, 0); b.addColorStop(0, L.bark[2]); b.addColorStop(0.35, L.bark[1]); b.addColorStop(0.6, L.bark[0]); b.addColorStop(1, L.bark[2]); return b; };
+  const limb = (sx, sy, ex, ey, w0, w1, bend, graft) => {   // a tapered branch, filled
+    const c1x = sx + bend, c1y = sy + (ey - sy) * 0.55, c2x = ex, c2y = ey - (ey - sy) * 0.45, N = 22, Lp = [], Rp = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, v = 1 - u, px = v * v * v * sx + 3 * v * v * u * c1x + 3 * v * u * u * c2x + u * u * u * ex, py = v * v * v * sy + 3 * v * v * u * c1y + 3 * v * u * u * c2y + u * u * u * ey;
+      const dx = 3 * v * v * (c1x - sx) + 6 * v * u * (c2x - c1x) + 3 * u * u * (ex - c2x), dy = 3 * v * v * (c1y - sy) + 6 * v * u * (c2y - c1y) + 3 * u * u * (ey - c2y), l = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * Math.pow(u, 0.8)) / 2;
+      Lp.push([px - dy / l * w, py + dx / l * w]); Rp.push([px + dy / l * w, py - dx / l * w]);
+    }
+    x.fillStyle = graft ? L.vine : bark((sx + ex) / 2, Math.max(w0, Math.abs(ex - sx) / 2 + w0)); x.beginPath(); x.moveTo(...Lp[0]); for (const p of Lp) x.lineTo(...p); for (const p of Rp.reverse()) x.lineTo(...p); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(...Lp[0]); for (const p of Lp) x.lineTo(...p); x.stroke();
+  };
+  for (const k of t.trunks) {
+    if (k.ground) {
+      limb(k.x, 2, k.x, k.y, k.w * 1.25, k.w, 0);
+      for (const [dx, f] of [[-1, 0.5], [1, 0.45], [-0.4, 0.3], [0.6, 0.28]]) limb(k.x + dx * k.w * 0.2, -k.w * 0.4, k.x + dx * k.w * 1.9, 6, k.w * f, 2, 0);   // roots
+    } else limb(k.x, k.y + 46, k.x, k.y, 3, k.w, 0);
+  }
+  for (const b of t.branches) {
+    if (Math.max(b.sx, b.ex) < vx0 || Math.min(b.sx, b.ex) > vx1 || b.sy < vy0 || b.ey > vy1) continue;
+    limb(b.sx, b.sy, b.ex, b.ey, b.w0, b.w1, (b.ex - b.sx) * 0.15, b.graft);
+    if (b.graft) { x.save(); x.setLineDash([2, 9]); x.lineCap = 'round'; x.lineWidth = 2.2; x.strokeStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.moveTo(b.sx, b.sy); x.bezierCurveTo(b.sx + (b.ex - b.sx) * 0.15, b.sy + (b.ey - b.sy) * 0.55, b.ex, b.ey - (b.ey - b.sy) * 0.45, b.ex, b.ey); x.stroke(); x.restore(); }
+  }
+  const vis = t.leaves.filter(f => !(f.x + f.s < vx0 || f.x - f.s > vx1 || f.y + f.s < vy0 || f.y - f.s > vy1));
+  x.globalAlpha = 0.55; for (const f of vis) x.drawImage(t.sprites[f.k + 4], f.x - f.s * 0.55 + 5, f.y - f.s * 0.55 + 8, f.s * 1.1, f.s * 1.1);
+  x.globalAlpha = light === 'night' ? 0.85 : 1;
+  for (const f of vis) { if (f.x + f.s < vx0 || f.x - f.s > vx1 || f.y + f.s < vy0 || f.y - f.s > vy1) continue; x.drawImage(t.sprites[f.k], f.x - f.s / 2, f.y - f.s / 2, f.s, f.s); }
+  x.globalAlpha = 1;
+
+}
+
+// ---------- moving around: drag, pinch, wheel, buttons ----------
+function viewTo(v, now) { T.to = {...v}; if (now || reduce.matches) { T.v = {...v}; T.to = null; apply(); } kick(); }
+function clampS(s) { return Math.max(0.06, Math.min(2.2, s)); }
+function visibleRect() {   // the part of the screen not covered by the bar or an open drawer
+  const W = T.W, H = T.H, bar = $('#bar').getBoundingClientRect(), d = drawers.find(e => !e.hidden && e.classList.contains('on'));
+  let x0 = 0, x1 = W, y0 = bar.bottom + 8, y1 = H;
+  if (d) { const r = d.getBoundingClientRect(); if (W > 700) x1 = r.left - 8; else y1 = r.top - 8; }
+  if (y1 - y0 < 160) y1 = y0 + 160;
+  return {x0, x1, y0, y1};
+}
+function fit(now, loose) {   // loose: on first open, prefer readable faces over seeing every last cousin edge to edge
+  if (!T || !T.box) return; const b = T.box, R = visibleRect(), pad = 24, fw = (R.x1 - R.x0 - pad * 2) / (b.x1 - b.x0), fh = (R.y1 - R.y0 - pad * 2) / (b.y1 - b.y0);
+  const wide = loose && fw <= 0.25, s = clampS(Math.min(!loose ? Math.min(fw, fh) : wide ? Math.min(fh, 0.6) : Math.min(fh, Math.max(fw, 0.42)), 1.1));
+  const k = wide && T.trunks.find(t => t.ground), cx = k ? k.x : (b.x0 + b.x1) / 2;   // a very wide family opens at the trunk, readable, ready to explore
+  viewTo({s, x: (R.x0 + R.x1) / 2 - cx * s, y: (R.y0 + R.y1) / 2 - ((b.y0 + b.y1) / 2) * s}, now);
+}
+function focusOn(id) {
+  if (!T) return; const c = G.clu.get(id), n = c && T.nodes[c.id]; if (!n) return;
+  requestAnimationFrame(() => {
+    const R = visibleRect(), i = c.members.indexOf(id), px = n.x - n.w / 2 + i * (CW + CG) + CW / 2, s = Math.max(T.v.s, Math.min(1, (R.x1 - R.x0) / (CW * 2.4)));
+    viewTo({s, x: (R.x0 + R.x1) / 2 - px * s, y: (R.y0 + R.y1) / 2 - n.y * s});
+  });
+}
+function zoomAt(f, px, py) { const v = T.to || T.v, s = clampS(v.s * f), k = s / v.s; viewTo({s, x: px - (px - v.x) * k, y: py - (py - v.y) * k}, true); }
+function apply() {
+  const {x, y, s} = T.v; pins.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  pins.classList.toggle('zm', s < 0.66 && s >= 0.36); pins.classList.toggle('zf', s < 0.36); T.dirty = true;
+}
+let raf = 0;
+function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+function tick() {
+  raf = 0; const t = T;
+  if (t.to) {
+    const a = 0.2, v = t.v, o = t.to; v.x += (o.x - v.x) * a; v.y += (o.y - v.y) * a; v.s += (o.s - v.s) * a;
+    if (Math.abs(o.x - v.x) < 0.5 && Math.abs(o.y - v.y) < 0.5 && Math.abs(o.s - v.s) < 0.001) { t.v = {...o}; t.to = null; }
+    apply();
+  }
+  if (t.dirty) { t.dirty = false; draw(); }
+  if (t.to) kick();
+}
+function hookInput() {
+  const st = $('#stage'), P = new Map(); let moved = 0, start = null, lastTap = 0;
+  st.addEventListener('pointerdown', e => {
+    if (e.button > 0) return; P.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (P.size === 1) { moved = 0; start = {x: e.clientX, y: e.clientY}; }
+    T.to = null; hint();
+  });
+  st.addEventListener('pointermove', e => {
+    const p = P.get(e.pointerId); if (!p) return;
+    if (P.size === 1) {
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; moved = Math.max(moved, Math.hypot(e.clientX - start.x, e.clientY - start.y));
+      if (moved > 6) { if (!st.hasPointerCapture(e.pointerId)) try { st.setPointerCapture(e.pointerId); } catch {} T.v.x += dx; T.v.y += dy; apply(); kick(); }
+    } else if (P.size === 2) {
+      const [a, b] = [...P.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y), m0 = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2};
+      p.x = e.clientX; p.y = e.clientY; const [c, d] = [...P.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y), m1 = {x: (c.x + d.x) / 2, y: (c.y + d.y) / 2};
+      moved = 99; const k = clampS(T.v.s * d1 / (d0 || 1)) / T.v.s; T.v = {s: T.v.s * k, x: m1.x - (m0.x - T.v.x) * k, y: m1.y - (m0.y - T.v.y) * k}; apply(); kick(); return;
+    }
+    p.x = e.clientX; p.y = e.clientY;
+  });
+  const up = e => {
+    if (!P.delete(e.pointerId)) return;
+    if (!P.size && moved < 6 && !e.target.closest('.tag')) { const now = performance.now(); if (now - lastTap < 320) zoomAt(1.8, e.clientX, e.clientY); lastTap = now; }
+  };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  st.addEventListener('click', e => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); } }, true);
+  st.addEventListener('wheel', e => { e.preventDefault(); hint(); const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)); zoomAt(f, e.clientX, e.clientY); }, {passive: false});
+  $('#zin').addEventListener('click', () => zoomAt(1.4, T.W / 2, T.H / 2));
+  $('#zout').addEventListener('click', () => zoomAt(1 / 1.4, T.W / 2, T.H / 2));
+  addEventListener('keydown', e => { if (e.target.closest('input,textarea,select')) return; if (e.key === '+' || e.key === '=') zoomAt(1.3, T.W / 2, T.H / 2); else if (e.key === '-') zoomAt(1 / 1.3, T.W / 2, T.H / 2); });
+  addEventListener('resize', () => { T.size(); apply(); kick(); });
+}
+function applyLight(name) {
+  light = name; try { localStorage.setItem(LSL, name); } catch {}
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === name))); $('#lightLbl').textContent = {day: 'Day', gold: 'Dusk', night: 'Night'}[name];
+  document.body.dataset.light = name;
+  if (!T) return; T.sprites = makeSprites(LIGHTS[name]); T.dirty = true; kick();
+}
+document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyLight(b.dataset.l); });
+$('#recenter').addEventListener('click', () => fit());
+let hinted = false; function hint() { if (hinted) return; hinted = true; setTimeout(() => $('#hint').classList.add('off'), 1200); }
+$('#lightBtn').addEventListener('click', () => applyLight({day: 'gold', gold: 'night', night: 'day'}[light]));
+try { T = initView(); if (T) hookInput(); } catch (e) { T = null; }
+if (!T) { pins.classList.add('flat'); $('#hint').hidden = true; $('#recenter').hidden = true; document.querySelector('.seg').hidden = true; $('#lightBtn').hidden = true; $('#zoom').hidden = true; }
+applyLight(light);
+if (T) { apply(); kick(); }
+document.fonts && document.fonts.ready.then(() => paintPins());
+}
 </script>
 </body>
 </html>
