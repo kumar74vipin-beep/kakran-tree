@@ -24,9 +24,11 @@
   var k = (location.search.match(/[?&]k=([^&#]+)/) || [])[1] || '';
   var src = EXEC + (k ? '?k=' + k : '');
   var f = document.createElement('iframe');
-  f.src = src; f.title = 'Kakran family tree';
+  // open the tree without the phone's Google sign-in, so Google never sends it to the wrong account
+  f.setAttribute('credentialless', ''); f.referrerPolicy = 'no-referrer';
+  f.title = 'Kakran family tree';
   f.allow = 'clipboard-write; fullscreen';
-  document.getElementById('kft').appendChild(f);
+  f.src = src; document.getElementById('kft').appendChild(f);
   var a = document.getElementById('kftDirect'); a.href = src;
   var loaded = false; f.onload = function () { loaded = true; a.style.display = 'none'; };
   setTimeout(function () { if (!loaded) a.style.display = 'block'; }, 15000);
