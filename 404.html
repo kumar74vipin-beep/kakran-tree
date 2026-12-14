@@ -28,7 +28,8 @@
   f.allow = 'clipboard-write; fullscreen';
   document.getElementById('kft').appendChild(f);
   var a = document.getElementById('kftDirect'); a.href = src;
-  setTimeout(function () { a.style.display = 'block'; setTimeout(function () { a.style.display = 'none'; }, 8000); }, 12000);
+  var loaded = false; f.onload = function () { loaded = true; a.style.display = 'none'; };
+  setTimeout(function () { if (!loaded) a.style.display = 'block'; }, 15000);
   document.title = 'Kakran family tree';
 })();
 </script>
